@@ -10,6 +10,7 @@ function main() {
     const targetHosts = initTargetHost(config.TARGET_HOSTS);
     const response = initResponse(config.RESPONSE);
     const forwardedHeaderMap = initForwardedHeaderMap(config.FORWARDED_HEADER);
+    const enforceUppercaseHeaderMap = initEnforceUppercaseHeaderMap(config.ENFORCE_UPPERCASE_HEADERS);
     // Init server
     const app = express();
     // Init middlewares
@@ -35,7 +36,7 @@ function main() {
             const headerValue = rawHeaders[i + 1];
 
             // Skip reverse proxy headers
-            const key = headerName.toLowerCase() 
+            const key = headerName.toLowerCase()
             switch (key) {
                 case 'host':
                 case 'x-scheme':
@@ -49,6 +50,10 @@ function main() {
                 continue
             }
 
+            if (enforceUppercaseHeaderMap && enforceUppercaseHeaderMap[key]) {
+                headers[headerName.toUpperCase()] = headerValue;
+                continue
+            }
 
             headers[headerName] = headerValue;
         }
@@ -252,6 +257,21 @@ function initForwardedHeaderMap(str) {
         headerMap[h.toLowerCase()] = true;
     }
     logger.debug(`Forwarded Headers = ${JSON.stringify(headerMap)}`)
+    return headerMap
+}
+
+function initEnforceUppercaseHeaderMap(str) {
+    if (!str) {
+        return null;
+    }
+
+    // Split string by comma
+    const rawHeaders = str.split(",");
+    const headerMap = {};
+    for (const h of rawHeaders) {
+        headerMap[h.trim().toLowerCase()] = true;
+    }
+    logger.debug(`Enforce Uppercase Headers = ${JSON.stringify(headerMap)}`)
     return headerMap
 }
 

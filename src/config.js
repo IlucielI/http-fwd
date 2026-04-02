@@ -4,5 +4,6 @@ export const config = {
     TARGET_HOSTS: process.env.TARGET_HOSTS || "",
     RESPONSE: process.env.RESPONSE || "200",
     RETURNS_SUCCESS_FIRST: (process.env.RETURNS_SUCCESS_FIRST || "false").toLowerCase() === "true",
-    FORWARDED_HEADER: process.env.FORWARDED_HEADER || ""
+    FORWARDED_HEADER: process.env.FORWARDED_HEADER || "",
+    ENFORCE_UPPERCASE_HEADERS: process.env.ENFORCE_UPPERCASE_HEADERS || "",
 }
